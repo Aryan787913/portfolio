@@ -11,6 +11,9 @@ ClearRC gets a sold vehicle out of the seller's name.
 
 **Solution:** The seller enters the vehicle number, sale date and buyer name. ClearRC shows a countdown to the RTO deadline and a step-by-step transfer checklist (Form 29, Form 30, documents, Parivahan check) that the seller ticks off until their name is clear.
 
+## Why ClearRC stands out
+Spinny, Cars24 and CarWale protect sellers only when the vehicle is sold through them, and agents like DriveX charge per transfer. ClearRC is free for private sales (OLX, Facebook, friends, family), covers bikes and cars, needs no login, and gives the seller a printable Seller Protection Delivery Note recording the date and time of handover, plus deadline, WhatsApp and calendar reminders.
+
 ## Build summary
 Current prototype: mobile-friendly web app (`index.html`). Features: multiple sold vehicles saved on the device, 14-day deadline countdown, 6-step transfer checklist with progress bar, WhatsApp reminder to the buyer, calendar (.ics) deadline reminder 3 days before, direct link to Parivahan. AWS deployment is in progress.
 
