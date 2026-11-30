@@ -9,4 +9,4 @@ function go(){const v=document.getElementById('v').value||'your vehicle',d=docum
 const due=new Date(d);due.setDate(due.getDate()+14);const left=Math.ceil((due-new Date())/864e5);
 let s=JSON.parse(localStorage.getItem('nm')||'{}');s[v]=s[v]||[];localStorage.setItem('nm',JSON.stringify(s));
 document.getElementById('out').innerHTML=`<div class="card"><p>Plan for <b>${v}</b> sold to <b>${b}</b></p><p class="due">${left>=0?left+' days left':'Overdue by '+(-left)+' days'} to tell the RTO (by ${due.toDateString()})</p><ol>${steps.map((x,i)=>`<li><input type="checkbox" style="width:auto" onchange="this.parentNode.classList.toggle('ok')"> ${x}</li>`).join('')}</ol><p>Tick each step. Your plan is saved on this device.</p></div>`}
-</script><p style="font-size:12px;color:#777">Prototype for Campus to Cloud Hackathon, Techfest IIT Bombay. Hosted on AWS Amplify. Check rules with your RTO.</p></body></html>
+</script><p style="font-size:12px;color:#777">Prototype for Campus to Cloud Hackathon, Techfest IIT Bombay. Check rules with your RTO.</p></body></html>
