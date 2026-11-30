@@ -1,12 +1,56 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClearRC - Get your sold vehicle out of your name</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:20px;background:#f6f7fb;color:#1a1a2e}h1{color:#ff6b00;margin-bottom:0}.card{background:#fff;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0001}label{display:block;margin-top:10px;font-weight:600}input{width:100%;padding:10px;margin-top:4px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{margin-top:14px;width:100%;padding:12px;background:#ff6b00;color:#fff;border:0;border-radius:8px;font-size:16px}li{margin:8px 0}.due{font-size:20px;font-weight:700;color:#c0392b}.ok{color:#27ae60}</style></head>
-<body><h1>ClearRC</h1><p>Sold your bike or car? Until the RC is transferred, its challans and accidents can land on you. ClearRC tracks the transfer until your name is free.</p>
-<div class="card"><label>Vehicle number<input id="v" placeholder="MH 05 AB 1234"></label><label>Date of sale<input id="d" type="date"></label><label>Buyer name<input id="b"></label><button onclick="go()">Create my transfer plan</button></div>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:linear-gradient(160deg,#0f172a,#1e293b);color:#0f172a;min-height:100vh}
+.wrap{max-width:680px;margin:auto;padding:20px}
+header{color:#fff;padding:24px 0 8px}header h1{margin:0;font-size:34px}header h1 span{color:#f97316}header p{color:#cbd5e1;margin:8px 0 0;line-height:1.5}
+.card{background:#fff;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 10px 30px #0004}
+label{display:block;margin-top:12px;font-weight:600;font-size:14px}input,select{width:100%;padding:12px;margin-top:6px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
+button,.btn{display:inline-block;text-align:center;text-decoration:none;margin-top:14px;width:100%;padding:13px;background:#f97316;color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
+.row{display:flex;gap:8px}.row .btn{font-size:14px;padding:11px}.ghost{background:#e2e8f0;color:#0f172a}.green{background:#16a34a}
+.due{font-size:22px;font-weight:800}.late{color:#dc2626}.okc{color:#16a34a}
+.bar{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#16a34a;transition:.3s}
+li{margin:10px 0;list-style:none;display:flex;gap:10px;align-items:flex-start}li input{width:20px;height:20px;margin:2px 0 0}li.done span{text-decoration:line-through;color:#64748b}ol{padding:0}
+.plan{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e2e8f0}.plan b{font-size:15px}.tag{font-size:12px;padding:3px 8px;border-radius:20px;background:#fef3c7}
+.why{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.why div{background:#ffffff14;color:#e2e8f0;border-radius:10px;padding:10px;font-size:13px;text-align:center}
+footer{color:#94a3b8;font-size:12px;text-align:center;padding:20px}
+</style></head><body><div class="wrap">
+<header><h1>Clear<span>RC</span></h1><p>Sold your bike or car? Until the RC is transferred, its challans, fines and accident cases can still land on you. ClearRC walks you through the transfer until your name is clear.</p>
+<div class="why"><div>Deadline countdown</div><div>Step-by-step checklist</div><div>Calendar + WhatsApp reminders</div></div></header>
+<div class="card"><h3 style="margin:0">New sale</h3>
+<label>Vehicle number<input id="v" placeholder="MH 05 AB 1234"></label>
+<label>Vehicle type<select id="t"><option>Two-wheeler</option><option>Car</option><option>Other</option></select></label>
+<label>Date of sale<input id="d" type="date"></label>
+<label>Buyer name<input id="b" placeholder="Buyer's full name"></label>
+<label>Buyer phone (optional, for WhatsApp reminder)<input id="p" inputmode="tel" placeholder="98XXXXXXXX"></label>
+<button onclick="add()">Create my transfer plan</button></div>
 <div id="out"></div>
+<div class="card" id="listc" style="display:none"><h3 style="margin:0">My sold vehicles</h3><div id="list"></div></div>
+<footer>Prototype for Campus to Cloud Hackathon, Techfest IIT Bombay. Data stays on your device. Always confirm rules with your RTO.</footer></div>
 <script>
-const steps=["Sign Form 29 (notice of transfer) with the buyer, 2 copies","Buyer signs Form 30 (transfer application)","Hand over original RC, valid insurance and PUC","Buyer applies on Parivahan (Vahan) or at the RTO","Check the RC owner name on Parivahan / mParivahan","Keep a signed delivery note with date and time of sale"];
-function go(){const v=document.getElementById('v').value||'your vehicle',d=document.getElementById('d').value,b=document.getElementById('b').value||'the buyer';if(!d){alert('Add the sale date');return}
-const due=new Date(d);due.setDate(due.getDate()+14);const left=Math.ceil((due-new Date())/864e5);
-let s=JSON.parse(localStorage.getItem('nm')||'{}');s[v]=s[v]||[];localStorage.setItem('nm',JSON.stringify(s));
-document.getElementById('out').innerHTML=`<div class="card"><p>Plan for <b>${v}</b> sold to <b>${b}</b></p><p class="due">${left>=0?left+' days left':'Overdue by '+(-left)+' days'} to tell the RTO (by ${due.toDateString()})</p><ol>${steps.map((x,i)=>`<li><input type="checkbox" style="width:auto" onchange="this.parentNode.classList.toggle('ok')"> ${x}</li>`).join('')}</ol><p>Tick each step. Your plan is saved on this device.</p></div>`}
-</script><p style="font-size:12px;color:#777">Prototype for Campus to Cloud Hackathon, Techfest IIT Bombay. Check rules with your RTO.</p></body></html>
+const STEPS=["Sign Form 29 (notice of transfer) with the buyer, 2 copies","Buyer signs Form 30 (transfer application)","Hand over original RC, valid insurance and PUC","Get a signed delivery note with date and time of sale","Buyer applies for transfer on Parivahan (Vahan) or at the RTO","Check the owner name has changed on Parivahan / mParivahan"];
+const DAYS=14;
+const db=()=>JSON.parse(localStorage.getItem('clearrc')||'[]'),save=x=>localStorage.setItem('clearrc',JSON.stringify(x));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dueOf(p){const x=new Date(p.date);x.setDate(x.getDate()+DAYS);return x}
+function left(p){return Math.ceil((dueOf(p)-new Date().setHours(0,0,0,0))/864e5)}
+function add(){const v=document.getElementById('v').value.trim().toUpperCase(),d=document.getElementById('d').value;if(!v||!d){alert('Add vehicle number and sale date');return}
+const all=db();const p={id:Date.now(),v,type:document.getElementById('t').value,date:d,buyer:document.getElementById('b').value.trim()||'Buyer',phone:document.getElementById('p').value.replace(/\D/g,''),done:STEPS.map(()=>false)};all.unshift(p);save(all);show(p.id);list()}
+function show(id){const p=db().find(x=>x.id==id);if(!p)return;const n=p.done.filter(Boolean).length,l=left(p),all=n==STEPS.length;
+const msg=encodeURIComponent(`Hi ${p.buyer}, reminder to complete the RC transfer for ${p.v} (sold on ${new Date(p.date).toDateString()}). Please apply on Parivahan with Form 29/30 and share the updated RC. Thanks!`);
+const wa=`https://wa.me/${p.phone?(p.phone.length==10?'91'+p.phone:p.phone):''}?text=${msg}`;
+document.getElementById('out').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(p.v)}</b><span class="tag">${esc(p.type)}</span></div>
+<p style="margin:6px 0;color:#475569">Sold to ${esc(p.buyer)} on ${new Date(p.date).toDateString()}</p>
+<p class="due ${all?'okc':l<0?'late':''}">${all?'Name cleared ✔':l>=0?l+' days left to inform the RTO':'Overdue by '+(-l)+' days'}</p>
+<div class="bar"><i style="width:${n/STEPS.length*100}%"></i></div><small>${n} of ${STEPS.length} steps done</small>
+<ol>${STEPS.map((s,i)=>`<li class="${p.done[i]?'done':''}"><input type="checkbox" ${p.done[i]?'checked':''} onchange="tick(${p.id},${i})"><span>${s}</span></li>`).join('')}</ol>
+<div class="row"><a class="btn green" target="_blank" href="${wa}">Remind buyer on WhatsApp</a><a class="btn ghost" href="#" onclick="ics(${p.id});return false">Add deadline to calendar</a></div>
+<a class="btn ghost" target="_blank" href="https://vahan.parivahan.gov.in/">Open Parivahan (Vahan)</a></div>`}
+function tick(id,i){const all=db(),p=all.find(x=>x.id==id);p.done[i]=!p.done[i];save(all);show(id);list()}
+function del(id){save(db().filter(x=>x.id!=id));document.getElementById('out').innerHTML='';list()}
+function ics(id){const p=db().find(x=>x.id==id),f=dueOf(p).toISOString().slice(0,10).replace(/-/g,'');
+const s=`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:ClearRC\nBEGIN:VEVENT\nUID:${p.id}@clearrc\nDTSTART;VALUE=DATE:${f}\nSUMMARY:RC transfer deadline - ${p.v}\nDESCRIPTION:Make sure ${p.buyer} has transferred the RC of ${p.v}. Check on Parivahan.\nBEGIN:VALARM\nTRIGGER:-P3D\nACTION:DISPLAY\nDESCRIPTION:RC transfer due in 3 days\nEND:VALARM\nEND:VEVENT\nEND:VCALENDAR`;
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='clearrc-'+p.v.replace(/\s/g,'')+'.ics';a.click()}
+function list(){const all=db();document.getElementById('listc').style.display=all.length?'block':'none';
+document.getElementById('list').innerHTML=all.map(p=>{const n=p.done.filter(Boolean).length,l=left(p);return `<div class="plan"><div onclick="show(${p.id})" style="cursor:pointer"><b>${esc(p.v)}</b><br><small>${n==STEPS.length?'Cleared ✔':l>=0?l+' days left':'Overdue '+(-l)+' days'} · ${n}/${STEPS.length} steps</small></div><a href="#" onclick="del(${p.id});return false" style="color:#dc2626;font-size:13px">Delete</a></div>`}).join('')}
+list();document.getElementById('d').valueAsDate=new Date();
+</script></body></html>
