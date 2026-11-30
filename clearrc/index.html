@@ -19,7 +19,7 @@ footer{color:#94a3b8;font-size:12px;text-align:center;padding:20px}
 <div class="card"><h3 style="margin:0">New sale</h3>
 <label>Vehicle number<input id="v" placeholder="MH 05 AB 1234"></label>
 <label>Vehicle type<select id="t"><option>Two-wheeler</option><option>Car</option><option>Other</option></select></label>
-<label>Date of sale<input id="d" type="date"></label>
+<label>Date of sale<input id="d" type="date" max=""></label>
 <label>Buyer name<input id="b" placeholder="Buyer's full name"></label>
 <label>Buyer phone (optional, for WhatsApp reminder)<input id="p" inputmode="tel" placeholder="98XXXXXXXX"></label>
 <button onclick="add()">Create my transfer plan</button></div>
@@ -34,6 +34,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function dueOf(p){const x=new Date(p.date);x.setDate(x.getDate()+DAYS);return x}
 function left(p){return Math.ceil((dueOf(p)-new Date().setHours(0,0,0,0))/864e5)}
 function add(){const v=document.getElementById('v').value.trim().toUpperCase(),d=document.getElementById('d').value;if(!v||!d){alert('Add vehicle number and sale date');return}
+if(!/^[A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{1,4}$/.test(v)&&!/^\d{2}\s?BH\s?\d{4}\s?[A-Z]{1,2}$/.test(v)){alert('Enter a valid number like MH 05 AB 1234');return}
+if(new Date(d)>new Date()){alert('Sale date cannot be in the future');return}
+if(db().some(x=>x.v.replace(/\s/g,'')==v.replace(/\s/g,''))&&!confirm('This vehicle is already saved. Add again?'))return;
 const all=db();const p={id:Date.now(),v,type:document.getElementById('t').value,date:d,buyer:document.getElementById('b').value.trim()||'Buyer',phone:document.getElementById('p').value.replace(/\D/g,''),done:STEPS.map(()=>false)};all.unshift(p);save(all);show(p.id);list()}
 function show(id){const p=db().find(x=>x.id==id);if(!p)return;const n=p.done.filter(Boolean).length,l=left(p),all=n==STEPS.length;
 const msg=encodeURIComponent(`Hi ${p.buyer}, reminder to complete the RC transfer for ${p.v} (sold on ${new Date(p.date).toDateString()}). Please apply on Parivahan with Form 29/30 and share the updated RC. Thanks!`);
@@ -48,9 +51,9 @@ document.getElementById('out').innerHTML=`<div class="card"><div style="display:
 function tick(id,i){const all=db(),p=all.find(x=>x.id==id);p.done[i]=!p.done[i];save(all);show(id);list()}
 function del(id){save(db().filter(x=>x.id!=id));document.getElementById('out').innerHTML='';list()}
 function ics(id){const p=db().find(x=>x.id==id),f=dueOf(p).toISOString().slice(0,10).replace(/-/g,'');
-const s=`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:ClearRC\nBEGIN:VEVENT\nUID:${p.id}@clearrc\nDTSTART;VALUE=DATE:${f}\nSUMMARY:RC transfer deadline - ${p.v}\nDESCRIPTION:Make sure ${p.buyer} has transferred the RC of ${p.v}. Check on Parivahan.\nBEGIN:VALARM\nTRIGGER:-P3D\nACTION:DISPLAY\nDESCRIPTION:RC transfer due in 3 days\nEND:VALARM\nEND:VEVENT\nEND:VCALENDAR`;
+const s=(`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:ClearRC\nBEGIN:VEVENT\nUID:${p.id}@clearrc\nDTSTART;VALUE=DATE:${f}\nSUMMARY:RC transfer deadline - ${p.v}\nDESCRIPTION:Make sure ${p.buyer} has transferred the RC of ${p.v}. Check on Parivahan.\nBEGIN:VALARM\nTRIGGER:-P3D\nACTION:DISPLAY\nDESCRIPTION:RC transfer due in 3 days\nEND:VALARM\nEND:VEVENT\nEND:VCALENDAR`).replace(/\n/g,'\r\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='clearrc-'+p.v.replace(/\s/g,'')+'.ics';a.click()}
 function list(){const all=db();document.getElementById('listc').style.display=all.length?'block':'none';
 document.getElementById('list').innerHTML=all.map(p=>{const n=p.done.filter(Boolean).length,l=left(p);return `<div class="plan"><div onclick="show(${p.id})" style="cursor:pointer"><b>${esc(p.v)}</b><br><small>${n==STEPS.length?'Cleared ✔':l>=0?l+' days left':'Overdue '+(-l)+' days'} · ${n}/${STEPS.length} steps</small></div><a href="#" onclick="del(${p.id});return false" style="color:#dc2626;font-size:13px">Delete</a></div>`}).join('')}
-list();document.getElementById('d').valueAsDate=new Date();
+list();const dd=document.getElementById('d');dd.valueAsDate=new Date();dd.max=dd.value;
 </script></body></html>
