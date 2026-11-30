@@ -1,3 +1,22 @@
-# ClearRC
-Gets a sold vehicle out of the seller's name: sale details in, a dated RC-transfer checklist (Form 29/30, Parivahan) out, with a countdown.
-Built for Campus to Cloud Hackathon (Techfest, IIT Bombay). Hosted on AWS Amplify (Free Tier).
+# ClearRC — Campus to Cloud Hackathon (Techfest, IIT Bombay) Round 1
+
+**Live prototype:** https://aryan787913.github.io/portfolio/clearrc/index.html  
+**Code:** https://github.com/Aryan787913/portfolio/tree/main/clearrc  
+**Demo video (under 3 min):** https://drive.google.com/file/d/1Tf1bnb7SYksUlqVzS4K23AGN-9Lr9C0N/view?usp=drivesdk
+
+## Idea brief
+ClearRC gets a sold vehicle out of the seller's name.
+
+**Problem:** In India, when someone sells a used car or bike, the RC often stays in the seller's name if the transfer is never completed. Challans, fines and accident liability then reach the seller.
+
+**Solution:** The seller enters the vehicle number, sale date and buyer name. ClearRC shows a countdown to the RTO deadline and a step-by-step transfer checklist (Form 29, Form 30, documents, Parivahan check) that the seller ticks off until their name is clear.
+
+## Build summary
+Current prototype: static, mobile-friendly web app (`index.html`); plans are saved on the device. AWS deployment is in progress.
+
+Planned AWS stack (Free Tier):
+- **AWS Amplify Hosting** – live web app over HTTPS
+- **Amazon DynamoDB** – saved transfer plans
+- **AWS Lambda + Amazon SES** – deadline reminder emails
+
+Why AWS: free tier, serverless (no server to manage), scales without changes.
