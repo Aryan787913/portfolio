@@ -12,7 +12,7 @@ ClearRC gets a sold vehicle out of the seller's name.
 **Solution:** The seller enters the vehicle number, sale date and buyer name. ClearRC shows a countdown to the RTO deadline and a step-by-step transfer checklist (Form 29, Form 30, documents, Parivahan check) that the seller ticks off until their name is clear.
 
 ## Build summary
-Current prototype: static, mobile-friendly web app (`index.html`); plans are saved on the device. AWS deployment is in progress.
+Current prototype: mobile-friendly web app (`index.html`). Features: multiple sold vehicles saved on the device, 14-day deadline countdown, 6-step transfer checklist with progress bar, WhatsApp reminder to the buyer, calendar (.ics) deadline reminder 3 days before, direct link to Parivahan. AWS deployment is in progress.
 
 Planned AWS stack (Free Tier):
 - **AWS Amplify Hosting** – live web app over HTTPS
