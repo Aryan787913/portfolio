@@ -22,7 +22,7 @@ footer{color:#94a3b8;font-size:12px;text-align:center;padding:20px}
 <label>Date of sale<input id="d" type="date" max=""></label>
 <label>Buyer name<input id="b" placeholder="Buyer's full name"></label>
 <label>Buyer phone (optional, for WhatsApp reminder)<input id="p" inputmode="tel" placeholder="98XXXXXXXX"></label>
-<button onclick="add()">Create my transfer plan</button></div>
+<button onclick="add()">Create my transfer plan</button><button class="btn ghost" onclick="demo()">Try a sample sale (for judges)</button></div>
 <div id="out"></div>
 <div class="card" id="listc" style="display:none"><h3 style="margin:0">My sold vehicles</h3><div id="list"></div></div>
 <footer>Prototype for Campus to Cloud Hackathon, Techfest IIT Bombay. Data stays on your device. Always confirm rules with your RTO.</footer></div>
@@ -56,5 +56,6 @@ const s=(`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:ClearRC\nBEGIN:VEVENT\nUID:${p.id
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='clearrc-'+p.v.replace(/\s/g,'')+'.ics';a.click()}
 function list(){const all=db();document.getElementById('listc').style.display=all.length?'block':'none';
 document.getElementById('list').innerHTML=all.map(p=>{const n=p.done.filter(Boolean).length,l=left(p);return `<div class="plan"><div onclick="show(${p.id})" style="cursor:pointer"><b>${esc(p.v)}</b><br><small>${n==STEPS.length?'Cleared ✔':l>=0?l+' days left':'Overdue '+(-l)+' days'} · ${n}/${STEPS.length} steps</small></div><a href="#" onclick="del(${p.id});return false" style="color:#dc2626;font-size:13px">Delete</a></div>`}).join('')}
+function demo(){const d=new Date();d.setDate(d.getDate()-9);const all=db();const p={id:Date.now(),v:"MH 05 AB 1234",type:"Two-wheeler",date:d.toISOString().slice(0,10),buyer:"Rahul Sharma",phone:"",done:[true,true,true,false,false,false]};all.unshift(p);save(all);show(p.id);list();document.getElementById("out").scrollIntoView({behavior:"smooth"})}
 list();const dd=document.getElementById('d');dd.valueAsDate=new Date();dd.max=dd.value;
 </script></body></html>
